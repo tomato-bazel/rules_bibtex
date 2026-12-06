@@ -1,3 +1,4 @@
+load("@rules_python//python:defs.bzl", "py_test")
 load(
     "@rules_bibtex//bib:defs.bzl",
     "arxiv_paper",
@@ -72,4 +73,11 @@ research_graph(
         ":banarescu2013amr",
         ":mcp2024",
     ],
+)
+
+py_test(
+    name = "demo_closure_test",
+    srcs = ["demo_closure_test.py"],
+    args = ["$(location :demo_closure)"],
+    data = [":demo_closure"],
 )
