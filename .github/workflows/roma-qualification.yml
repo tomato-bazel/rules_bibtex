@@ -62,6 +62,7 @@ jobs:
           HOME: ${{ steps.environment.outputs.home }}
           PATH: ${{ steps.environment.outputs.path }}
           CC: /usr/bin/gcc
+          ROMA_TIME_ANALYSIS: '1'
           ROMA_REPOSITORY_INPUT_ROOTS: /usr/bin:/usr/lib:/usr/include:/usr/local/include
         with:
           version: v0.1.0-alpha.5
