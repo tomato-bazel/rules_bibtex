@@ -169,7 +169,7 @@ _bibtex_entry_rule = rule(
 
 def bibtex_entry(name, bibtex, key = "", arxiv_id = "", doi = "", snapshot_url = "", cites = [], visibility = None):
     """Generic bibtex citation. Most consumers want the typed sugar wrappers."""
-    source = _infer_source_kind(arxiv_id, doi, snapshot_url)
+    source = _infer_source_kind(arxiv_id, doi)
     _bibtex_entry_rule(
         name = name,
         bibtex = bibtex,
@@ -182,7 +182,7 @@ def bibtex_entry(name, bibtex, key = "", arxiv_id = "", doi = "", snapshot_url =
         visibility = visibility,
     )
 
-def _infer_source_kind(arxiv_id, doi, snapshot_url):
+def _infer_source_kind(arxiv_id, doi):
     has_arxiv = bool(arxiv_id)
     has_doi = bool(doi)
     if has_arxiv and has_doi:
@@ -219,8 +219,7 @@ def doi_paper(name, doi, bibtex, cites = [], visibility = None):
     )
 
 def manual_citation(name, bibtex, snapshot_url = "", cites = [], visibility = None):
-    """Manual citation — for products, specs, websites with no DOI or " +
-    arXiv id (Anthropic docs, MCP spec, schema.org, vendor whitepapers).
+    """Declare a manual citation for a source without a DOI or arXiv ID.
 
     `snapshot_url` is informational; future versions of rules_bibtex
     may add a `bazel run :snapshot` step that wayback-archives the
