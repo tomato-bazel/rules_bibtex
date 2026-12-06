@@ -42,10 +42,12 @@ research_graph(
 ```
 """
 
-load(":providers.bzl",
-     "PaperCitationInfo",
-     "ResearchGraphInfo",
-     "TexPaperWithCitationsInfo")
+load(
+    ":providers.bzl",
+    "PaperCitationInfo",
+    "ResearchGraphInfo",
+    "TexPaperWithCitationsInfo",
+)
 
 def _emit_turtle(papers):
     """Emit a Turtle serialization for a depset of PaperCitationInfo."""
@@ -56,6 +58,7 @@ def _emit_turtle(papers):
         "@prefix cito:    <http://purl.org/spar/cito/> .",
         "",
     ]
+
     # Sort by key for deterministic output.
     sorted_papers = sorted(papers, key = lambda p: p.key)
     for p in sorted_papers:
@@ -71,6 +74,7 @@ def _emit_turtle(papers):
         if cited:
             cite_iris = " , ".join(["bib:" + c.key for c in cited])
             lines.append("    cito:cites %s ;" % cite_iris)
+
         # End the resource (Turtle requires `.`).
         # Strip the trailing `;` from the prior line and emit `.`.
         last = lines[-1]
@@ -85,15 +89,16 @@ def _ttl_string(s):
     return "\"" + escaped + "\""
 
 def _research_graph_impl(ctx):
-    """Roots are `cited_tex_paper` targets. Walk their citation
-    closures (the TexPaperWithCitationsInfo depset already contains
-    direct + transitive papers) and dedupe by key.
+    """Collect the transitive citation graph for the selected roots.
+
+    Deduplicate citations by key.
 
     `paper_asts` (optional) is a list of LatexAstInfo-providing
     targets (i.e. `latex_ast_to_rdf` outputs); each contributes a
     standalone TTL with per-section + per-cite-call subjects that
     union with the bib closure via the shared `bib:` prefix.
     """
+
     # Collect every paper reachable from each root. Three contribution
     # paths per root:
     #   (a) `TexPaperWithCitationsInfo.citations` for cited_tex_paper roots

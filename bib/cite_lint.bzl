@@ -94,8 +94,17 @@ cite_lint_test = rule(
 )
 
 def cite_lint_action(ctx, tex_srcs, bib_deps, lint_tool, warn_unused = True):
-    """Run cite-lint against `tex_srcs` + `bib_deps`. Produces a marker
-    file (passes-or-fails the build action). Called by `cited_tex_paper`.
+    """Register the citation lint action for a TeX target.
+
+    Args:
+      ctx: Rule context for the target that owns the action.
+      tex_srcs: TeX source files to scan.
+      bib_deps: Targets providing the declared citations.
+      lint_tool: Executable that checks the cites.
+      warn_unused: Whether to warn about unused declared citations.
+
+    Returns:
+      The marker file produced after a successful citation check.
     """
     marker = ctx.actions.declare_file(ctx.label.name + ".citelint.ok")
 

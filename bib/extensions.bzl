@@ -59,8 +59,6 @@ V0 limitations:
     even if arxiv silently rotates.
 """
 
-_USER_AGENT = "fastverk-rules-bibtex/0.0.6 (mateomm@gmail.com)"
-
 def _normalize_id(arxiv_id):
     """Convert an arxiv id into a workspace-safe repository name suffix.
 
@@ -102,11 +100,15 @@ def _arxiv_source_archive_impl(ctx):
             archive = "source.tar.gz",
             output = "src",
         )
+
         # Find main.tex (first .tex with \documentclass) by walking
         # the extracted tree.
         find_result = ctx.execute(
-            ["bash", "-c",
-             "find src -name '*.tex' -print0 | xargs -0 grep -l '\\\\documentclass' | head -1"],
+            [
+                "bash",
+                "-c",
+                "find src -name '*.tex' -print0 | xargs -0 grep -l '\\\\documentclass' | head -1",
+            ],
         )
         main_tex_path = find_result.stdout.strip() or ""
         if main_tex_path:
@@ -181,8 +183,7 @@ _arxiv_source_archive = repository_rule(
 )
 
 def _arxiv_impl(module_ctx):
-    """Iterate every `arxiv.fetch(...)` tag across the module graph
-    and instantiate one `_arxiv_source_archive` repo per call."""
+    """Create a source repository for each distinct arXiv fetch tag."""
     seen = {}
     for module in module_ctx.modules:
         for tag in module.tags.fetch:

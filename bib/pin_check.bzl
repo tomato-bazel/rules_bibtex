@@ -43,9 +43,7 @@ pin_check_suite(
 load(":providers.bzl", "PaperCitationInfo")
 
 def _pin_check_impl(ctx):
-    """Emit a small bash wrapper that re-execs the pin_fetch script
-    with the paper's `arxiv_id` / `doi` + the inline `.bib`.
-    """
+    """Emit a shell wrapper that checks the paper's pinned citation."""
     info = ctx.attr.paper[PaperCitationInfo]
     if not info.arxiv_id and not info.doi:
         fail(
@@ -125,8 +123,3 @@ def pin_check_suite(name, papers, visibility = None):
         bare = paper.lstrip(":").rsplit("/", 1)[-1].split(":")[-1]
         runner = "{}_pin".format(bare)
         pin_check(name = runner, paper = paper, visibility = visibility)
-
-    # Suite name is reserved but currently unused; consumers can
-    # `grep pin //paper:*` to enumerate runners or use a build_test
-    # suite manually.
-    _ = name  # buildifier: silence unused

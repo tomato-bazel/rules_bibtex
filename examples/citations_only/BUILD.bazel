@@ -5,6 +5,7 @@ load(
     "manual_citation",
     "research_graph",
 )
+load("@rules_python//python:defs.bzl", "py_test")
 
 # Three citations covering the three source kinds + a transitive
 # edge for the research-graph demo.
@@ -12,7 +13,6 @@ load(
 arxiv_paper(
     name = "vaswani2017attention",
     arxiv_id = "1706.03762v7",
-    doi = "10.5555/3295222.3295349",
     bibtex = """@inproceedings{vaswani2017attention,
   title = {Attention Is All You Need},
   author = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and Uszkoreit, Jakob and Jones, Llion and Gomez, Aidan N. and Kaiser, Lukasz and Polosukhin, Illia},
@@ -21,12 +21,12 @@ arxiv_paper(
   eprint = {1706.03762},
   archivePrefix = {arXiv},
 }""",
+    doi = "10.5555/3295222.3295349",
 )
 
 arxiv_paper(
     name = "lewis2020rag",
     arxiv_id = "2005.11401v4",
-    doi = "10.5555/3495724.3496517",
     bibtex = """@inproceedings{lewis2020rag,
   title = {Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks},
   author = {Lewis, Patrick and Perez, Ethan and Piktus, Aleksandra and Petroni, Fabio and Karpukhin, Vladimir and Goyal, Naman and K{\\"u}ttler, Heinrich and Lewis, Mike and Yih, Wen-tau and Rockt{\\"a}schel, Tim and Riedel, Sebastian and Kiela, Douwe},
@@ -38,22 +38,22 @@ arxiv_paper(
     # lewis2020rag references attention-is-all-you-need; the research
     # graph picks this up.
     cites = [":vaswani2017attention"],
+    doi = "10.5555/3495724.3496517",
 )
 
 doi_paper(
     name = "banarescu2013amr",
-    doi = "10.18653/v1/W13-2322",
     bibtex = """@inproceedings{banarescu2013amr,
   title = {Abstract Meaning Representation for Sembanking},
   author = {Banarescu, Laura and Bonial, Claire and Cai, Shu and Georgescu, Madalina and Griffitt, Kira and Hermjakob, Ulf and Knight, Kevin and Koehn, Philipp and Palmer, Martha and Schneider, Nathan},
   booktitle = {Proceedings of the 7th Linguistic Annotation Workshop at ACL},
   year = {2013},
 }""",
+    doi = "10.18653/v1/W13-2322",
 )
 
 manual_citation(
     name = "mcp2024",
-    snapshot_url = "https://modelcontextprotocol.io/specification/2024-11-05",
     bibtex = """@misc{mcp2024,
   title = {Model Context Protocol},
   author = {{Anthropic}},
@@ -61,6 +61,7 @@ manual_citation(
   url = {https://modelcontextprotocol.io/specification/2024-11-05},
   note = {Specification},
 }""",
+    snapshot_url = "https://modelcontextprotocol.io/specification/2024-11-05",
 )
 
 # Research graph over the four citations + the cites-edge between
@@ -72,4 +73,11 @@ research_graph(
         ":banarescu2013amr",
         ":mcp2024",
     ],
+)
+
+py_test(
+    name = "demo_closure_test",
+    srcs = ["demo_closure_test.py"],
+    args = ["$(location :demo_closure)"],
+    data = [":demo_closure"],
 )
