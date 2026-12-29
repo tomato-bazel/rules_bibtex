@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
 
 permissions:
   contents: read
@@ -20,6 +19,9 @@ env:
   BAZEL_REGISTRY: https://bcr.bazel.build
 
 jobs:
+  rules:
+    uses: tomato-bazel/setup-tbzl/.github/workflows/rules-ci.yml@v1
+
   roma:
     name: Roma
     if: >-
@@ -73,7 +75,10 @@ jobs:
             ${{ env.TOMATO_REGISTRY }}
             ${{ env.BAZEL_REGISTRY }}
           build-args: "//examples/citations_only:demo_closure"
-          test-args: "//..."
+          test-args: |
+            --define
+            @protobuf//bazel/toolchains:prefer_prebuilt_protoc=true
+            //...
       - name: Record artifact hashes and missing paths
         if: ${{ !cancelled() }}
         env:
@@ -126,30 +131,14 @@ jobs:
             cat "$EVIDENCE_DIR/missing.txt"
             exit 1
           fi
-  bazel:
-    name: bazel test //...
-    strategy:
-      fail-fast: false
-      matrix:
-        os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-latest", "macos-latest"]') || fromJSON('["macos-latest"]') }}
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-      - uses: bazel-contrib/setup-bazel@bbf8fe8b219f642c7f8bc673215f28eb1d9dec51
-        with:
-          bazelisk-cache: true
-          disk-cache: ${{ github.workflow }}-${{ matrix.os }}
-          repository-cache: true
-      - run: bazel test --registry="$TOMATO_REGISTRY" --registry="$BAZEL_REGISTRY" --test_output=errors //...
 
-  buildifier:
-    name: buildifier lint
+  gate:
+    name: rules gate
+    if: always()
+    needs: [rules, roma]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-      - name: Install Buildifier
-        run: |
-          curl -fsSL -o /usr/local/bin/buildifier \
-            https://github.com/bazelbuild/buildtools/releases/download/v7.3.1/buildifier-linux-amd64
-          chmod +x /usr/local/bin/buildifier
-      - run: buildifier --mode=check --lint=warn -r .
+      - uses: tomato-bazel/setup-tbzl/gate@v1
+        with:
+          needs: ${{ toJSON(needs) }}
+          may-skip: roma
